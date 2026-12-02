@@ -13,6 +13,11 @@ public class IteratoreGriglia<T> implements Iterator<T>{
     
     @Override 
     public boolean hasNext(){
+        for(T i : griglia){
+            if(i != null){
+                return true;
+            }
+        }
         return false;
     }
 
