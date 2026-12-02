@@ -1,7 +1,7 @@
 // Ultimate Tris — Programmazione Orientata agli Oggetti e Laboratori, Udine, a.a. 2026-27
 // Consegna 6: la Griglia<T>. Scadenza: domenica 29 novembre 2026. Il pezzo mancante: i campi e i corpi dei metodi.
 package griglia;
-
+import java.util.Iterator;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,7 +12,7 @@ import java.util.List;
  * IL PEZZO MANCANTE: i campi e i corpi dei metodi segnati «scrivete qui». I contratti sono nei commenti.
  * Non cambiate le intestazioni dei metodi (nome, parametri, tipo restituito) né quella della classe.
  */
-public class Griglia<T> {
+public class Griglia<T> implements Iterable<T>{
     private int righe;
     private int colonne;
     private List<T> caselle;
@@ -23,14 +23,14 @@ public class Griglia<T> {
     public Griglia(int righe, int colonne) {
         if (righe < 1 || colonne < 1) {
             throw new IllegalArgumentException();
-}
-this.righe = righe;
-this.colonne = colonne;
-caselle = new ArrayList<>();
+        }
+        this.righe = righe;
+        this.colonne = colonne;
+        caselle = new ArrayList<>();
 
-for (int i = 0; i < righe * colonne; i++) {
-    caselle.add(null);
-}
+        for (int i = 0; i < righe * colonne; i++) {
+            caselle.add(null);
+        }
     }
 
     /** Quante righe ha la griglia. */
@@ -51,13 +51,12 @@ for (int i = 0; i < righe * colonne; i++) {
         return riga >= 0 && riga < righe
                 && colonna >= 0 && colonna < colonne;
     }
- private int posizione(int riga, int colonna) {
-    if (!isDentro(riga, colonna)) {
-        throw new IllegalArgumentException();
+    private int posizione(int riga, int colonna) {
+        if (!isDentro(riga, colonna)) {
+            throw new IllegalArgumentException();
+        }
+        return riga * colonne + colonna;
     }
-
-    return riga * colonne + colonna;
-}
 
     /** Il valore nella casella, null se è vuota. Se la casella è fuori lancia IllegalArgumentException. */
     public T get(int riga, int colonna) {
@@ -71,10 +70,10 @@ for (int i = 0; i < righe * colonne; i++) {
     public void metti(int riga, int colonna, T valore) {
         int indice = posizione(riga, colonna);
 
-if (valore == null) {
-    throw new IllegalArgumentException();
-}
-caselle.set(indice, valore);
+        if (valore == null) {
+            throw new IllegalArgumentException();
+        }
+        caselle.set(indice, valore);
     }
 
     /** Svuota la casella (se era già vuota non cambia niente). Se è fuori lancia IllegalArgumentException. */
@@ -91,11 +90,11 @@ caselle.set(indice, valore);
     /** Vero se nessuna casella è vuota. */
     public boolean isPiena() {
         for (int i = 0; i < caselle.size(); i++) {
-             if (caselle.get(i) == null) {
+            if (caselle.get(i) == null) {
                 return false;
-    }
-}
-return true;
+            }
+        }
+        return true;
     }
 
     /**
@@ -106,14 +105,14 @@ return true;
     public List<T> riga(int riga) {
         if (riga < 0 || riga >= righe) {
             throw new IllegalArgumentException();
-}
+        }
 
-List<T> valori = new ArrayList<>();
+        List<T> valori = new ArrayList<>();
 
-for (int c = 0; c < colonne; c++) {
-    valori.add(get(riga, c));
-}
-return valori;
+        for (int c = 0; c < colonne; c++) {
+            valori.add(get(riga, c));
+        }
+        return valori;
     }
 
     /**
@@ -123,12 +122,12 @@ return valori;
     public List<T> colonna(int colonna) {
         if (colonna < 0 || colonna >= this.colonne) {
             throw new IllegalArgumentException();
-}
-List<T> valori = new ArrayList<>();
-for (int r = 0; r < righe; r++) {
-    valori.add(get(r, colonna));
-}
-return valori;
+        }
+        List<T> valori = new ArrayList<>();
+        for (int r = 0; r < righe; r++) {
+            valori.add(get(r, colonna));
+        }
+        return valori;
     }
 
     /**
@@ -139,28 +138,28 @@ return valori;
     public List<List<T>> linee() {
         List<List<T>> tutte = new ArrayList<>();
 
-for (int r = 0; r < righe; r++) {
-    tutte.add(riga(r));
-}
+        for (int r = 0; r < righe; r++) {
+            tutte.add(riga(r));
+        }
 
-for (int c = 0; c < colonne; c++) {
-    tutte.add(colonna(c));
-}
+        for (int c = 0; c < colonne; c++) {
+            tutte.add(colonna(c));
+        }
 
-if (righe == colonne) {
-    List<T> diagonale1 = new ArrayList<>();
-    List<T> diagonale2 = new ArrayList<>();
+        if (righe == colonne) {
+            List<T> diagonale1 = new ArrayList<>();
+            List<T> diagonale2 = new ArrayList<>();
 
-    for (int i = 0; i < righe; i++) {
-        diagonale1.add(get(i, i));
-        diagonale2.add(get(i, colonne - 1 - i));
-    }
+            for (int i = 0; i < righe; i++) {
+                diagonale1.add(get(i, i));
+                diagonale2.add(get(i, colonne - 1 - i));
+            }
 
-    tutte.add(diagonale1);
-    tutte.add(diagonale2);
-}
+            tutte.add(diagonale1);
+            tutte.add(diagonale2);
+        }
 
-return tutte;
+        return tutte;
     }
 
     /**
@@ -173,26 +172,27 @@ return tutte;
     public T tris() {
         List<List<T>> tutte = linee();
 
-for (List<T> linea : tutte) {
-    T primo = linea.get(0);
+        for (List<T> linea : tutte) {
+            T primo = linea.get(0);
 
-    if (primo == null) {
-        continue;
-    }
+            if (primo == null) {
+                continue;
+            }
 
-    boolean uguali = true;
+            boolean uguali = true;
 
-    for (int i = 1; i < linea.size(); i++) {
-        if (!primo.equals(linea.get(i))) {
-            uguali = false;
-            break;
+            for (int i = 1; i < linea.size(); i++) {
+                if (!primo.equals(linea.get(i))) {
+                    uguali = false;
+                    break;
+                }
+            }
+            if (uguali) {
+                return primo;
+            }
         }
+        return null;
     }
-    if (uguali) {
-        return primo;
-    }
-}
-return null;}
 
 
     /** La griglia riga per riga, con un punto per le caselle vuote e i valori scritti con il loro toString. */
@@ -208,4 +208,20 @@ return null;}
         }
         return s.toString();
     }
+
+
+    @Override 
+    public Iterator<T> iterator(){
+        List<T> piene = new ArrayList<>();
+        for(T x : caselle){
+            if(x != null){
+                piene.add(x);
+            }
+        }
+        return piene.iterator();
+    }
+    
 }
+
+
+
