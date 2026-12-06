@@ -1,6 +1,7 @@
 package griglia;
 
 import java.util.Iterator;
+import java.util.NoSuchElementException;
 
 public class IteratoreGriglia<T> implements Iterator<T>{
     private final Griglia<T> griglia;
@@ -8,7 +9,7 @@ public class IteratoreGriglia<T> implements Iterator<T>{
     private int colonna = 0;
 
     public IteratoreGriglia(Griglia<T> griglia){
-        
+        this.griglia = griglia;
     }
     
     @Override 
@@ -22,8 +23,26 @@ public class IteratoreGriglia<T> implements Iterator<T>{
     }
 
     @Override 
-    public T next(){
-        return null;
+     public T next() {
+        if (!hasNext()) {
+            throw new NoSuchElementException();
+        }
+
+        while (riga < griglia.getRighe()) {
+            while (colonna < griglia.getColonne()) {
+                T elemento = griglia.get(riga, colonna);
+                colonna++;
+
+                if (elemento != null) {
+                    return elemento;
+                }
+            }
+
+            riga++;
+            colonna = 0;
+        }
+
+        throw new NoSuchElementException();
     }
 
 }
